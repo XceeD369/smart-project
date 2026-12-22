@@ -1,0 +1,28 @@
+# Dependances et builds
+node_modules/
+dist/
+build/
+.npm/
+npm-debug.log*
+
+# Secrets et variables d'environnement (ne jamais versionner)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.crt
+esp32/config/secrets.h
+
+# Conserver explicitement les fichiers modeles
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+!esp32/config/secrets.h.example
+
+# Fichiers locaux / editeur / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
