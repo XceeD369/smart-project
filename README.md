@@ -1,30 +1,37 @@
-# Smart Street Lighting System - Sujet 15 (Groupe A)
+# Smart Street Lighting System — Sujet 15 (Groupe A)
 
-Mini-projet IoT avec ESP32, MQTT, Node.js/Express, React et MongoDB.
+Mini-projet IoT avec ESP32, MQTT (HiveMQ Cloud TLS), Node.js/Express, React et MongoDB Atlas.
 
-## Equipe
+## Équipe
+- **Groupe :** A
+- **Code équipe :** `teama`
 
-- Groupe : A
-- Code equipe : teamXX
+| Nom complet | Email institutionnel | Compte GitHub |
+| :--- | :--- | :--- |
+| El Morabet Mohamed Amine | elmorabet.mohamedamine1@uae.ac.ma | @XceeD369 |
+| Eddoubi Fatima Ezzahra | fatimaezzahrae.eddoubi@uae.ac.ma | @Fatimaeddoubi |
 
-| Nom complet              | Email institutionnel             | Compte GitHub  |
-| ------------------------ | -------------------------------- | -------------- |
-| El Morabet Mohamed Amine | elmorabet.mohamedamine1@uae.ac.ma              | @XceeD369      |
-| Eddoubi Fatima Ezzahrae  | fatimaezzahrae.eddoubi@uae.ac.ma | @Fatimaeddoubi |
+## Préfixe MQTT
+`kit-esp32/15/A/teama/...`
 
-## Prefixe MQTT
+- `telemetry` : mesures de luminosité ambiante et état des lampadaires (`esp32-street-01`)
+- `status` : état `online` / `offline` (Last Will Testament)
+- `commands` : commandes distantes (`mode`, `LED ON` / `LED OFF`, réglage du seuil)
+- `ack` : accusés d'exécution des commandes
 
-`kit-esp32/15/A/teamXX/...`
+## Structure du dépôt
+- `esp32/` : firmware Arduino C++ (capteur LDR / simulation, LED, MQTT TLS)
+- `backend/` : API REST Express, client MQTT, auth JWT/bcrypt, journal d'audit
+- `frontend/` : tableau de bord React (Vite, Recharts, RBAC `ADMIN` / `USER`)
+- `database/` : modélisation MongoDB, index (`COMPOUND` + `TTL`), script `seed.js`
+- `documentation/` : rapport final et captures du prototype
 
-- `telemetry` : mesures de luminosite ambiante et etat des lampadaires
-- `status` : etat `online` / `offline` (Last Will)
-- `commands` : commandes distantes (mode, ON/OFF, gradation PWM, pannes simulees)
-- `ack` : accuses d'execution des commandes
+## Lancement rapide
 
-## Structure du depot
-
-- `esp32/` : firmware Arduino C++ (LDR / simulation, LED PWM, MQTT LWT)
-- `backend/` : API REST Express, client MQTT, auth JWT/bcrypt, audit
-- `frontend/` : tableau de bord React (ADMIN / USER), graphiques et alertes
-- `database/` : modelisation MongoDB, index, script `seed.js`
-- `documentation/` : rapports, diagrammes UML et photos du prototype
+### 1. Backend (Node.js / Express)
+```bash
+cd backend
+npm install
+# Configurer les variables dans .env (MONGO_URI, JWT_SECRET, MQTT_...)
+node ../database/seed.js
+npm run dev
