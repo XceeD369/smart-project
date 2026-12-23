@@ -3,15 +3,17 @@
 Mini-projet IoT avec ESP32, MQTT (HiveMQ Cloud TLS), Node.js/Express, React et MongoDB Atlas.
 
 ## Équipe
+
 - **Groupe :** A
 - **Code équipe :** `teama`
 
-| Nom complet | Email institutionnel | Compte GitHub |
-| :--- | :--- | :--- |
-| El Morabet Mohamed Amine | elmorabet.mohamedamine1@uae.ac.ma | @XceeD369 |
-| Eddoubi Fatima Ezzahra | fatimaezzahrae.eddoubi@uae.ac.ma | @Fatimaeddoubi |
+| Nom complet              | Email institutionnel              | Compte GitHub  |
+| :----------------------- | :-------------------------------- | :------------- |
+| El Morabet Mohamed Amine | elmorabet.mohamedamine1@uae.ac.ma | @XceeD369      |
+| Eddoubi Fatima Ezzahra   | fatimaezzahrae.eddoubi@uae.ac.ma  | @Fatimaeddoubi |
 
 ## Préfixe MQTT
+
 `kit-esp32/15/A/teama/...`
 
 - `telemetry` : mesures de luminosité ambiante et état des lampadaires (`esp32-street-01`)
@@ -20,6 +22,7 @@ Mini-projet IoT avec ESP32, MQTT (HiveMQ Cloud TLS), Node.js/Express, React et M
 - `ack` : accusés d'exécution des commandes
 
 ## Structure du dépôt
+
 - `esp32/` : firmware Arduino C++ (capteur LDR / simulation, LED, MQTT TLS)
 - `backend/` : API REST Express, client MQTT, auth JWT/bcrypt, journal d'audit
 - `frontend/` : tableau de bord React (Vite, Recharts, RBAC `ADMIN` / `USER`)
@@ -29,9 +32,23 @@ Mini-projet IoT avec ESP32, MQTT (HiveMQ Cloud TLS), Node.js/Express, React et M
 ## Lancement rapide
 
 ### 1. Backend (Node.js / Express)
-```bash
+
 cd backend
 npm install
-# Configurer les variables dans .env (MONGO_URI, JWT_SECRET, MQTT_...)
 node ../database/seed.js
 npm run dev
+
+### 2. Frontend (React / Vite)
+
+cd frontend
+npm install
+npm run dev
+
+Accessible par défaut sur http://localhost:5173.
+
+## Comptes de démonstration
+
+- ADMIN : admin@teama.local (accès complet : commandes LED, seuil, CRUD, journal d'audit)
+- USER : user@teama.local (lecture seule : KPI, état du lampadaire et courbes)
+
+(Les mots de passe et identifiants sensibles sont configurés via les variables d'environnement .env et exclus du dépôt via .gitignore.)
