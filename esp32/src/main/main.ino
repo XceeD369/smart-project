@@ -10,13 +10,13 @@
 // CONFIGURATION DU PROJET (SUJET 15 - GROUPE A)
 // ==========================================
 // Mettez true pour simuler le capteur, false pour lire la vraie LDR
-const bool MODE_SIMULATION = true;
+const bool MODE_SIMULATION = false;
 
 const int LED_PIN = 23;   // LED physique (sortie)
 const int LDR_PIN = 34;   // Capteur LDR (entrée analogique ADC)
 
 // Topics MQTT officiels
-const String BASE_TOPIC     = String("kit-esp32/15/A/") + TEAM_NAME;
+const String BASE_TOPIC      = String("kit-esp32/15/A/") + TEAM_NAME;
 const String TOPIC_TELEMETRY = BASE_TOPIC + "/telemetry";
 const String TOPIC_COMMANDS  = BASE_TOPIC + "/commands";
 const String TOPIC_STATUS    = BASE_TOPIC + "/status";
@@ -25,7 +25,7 @@ const String TOPIC_STATUS    = BASE_TOPIC + "/status";
 bool autoMode       = true;   // true = auto selon luminosité, false = manuel
 bool ledState       = false;  // État LED physique (lampadaire principal)
 bool simulatedFault = false;  // Simulation de panne
-int lightThreshold  = 40;     // Seuil de luminosité (0-100%) en dessous duquel on allume
+int lightThreshold = 40;    // Seuil de luminosité (0-100%) en dessous duquel on allume
 
 // Timers non bloquants (millis)
 unsigned long lastTelemetryTime = 0;
@@ -42,14 +42,12 @@ PubSubClient client(espClient);
 // ==========================================
 int readLuminosity() {
   if (MODE_SIMULATION) {
-    // Génère une luminosité simulée réaliste qui varie entre 10% et 90%
     static int simValue = 50;
     simValue += random(-10, 11);
     if (simValue < 5) simValue = 5;
     if (simValue > 95) simValue = 95;
     return simValue;
   } else {
-    // Lecture réelle sur ESP32 (ADC 12 bits : 0 à 4095)
     int raw = analogRead(LDR_PIN);
     int percent = map(raw, 0, 4095, 0, 100);
     return constrain(percent, 0, 100);
