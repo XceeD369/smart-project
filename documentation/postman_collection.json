@@ -1,0 +1,382 @@
+{
+    "info": {
+        "_postman_id": "e3d404f8-6d1e-40f7-88c2-c3078ebdb6a9",
+        "name": "Smart Street Lighting API - Team A (Sujet 15)",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": "Collection Postman complète pour le Jalon 2 (Backend Node.js + Express + MongoDB Atlas + MQTT HiveMQ)."
+    },
+    "item": [
+        {
+            "name": "Health Check",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:5001/api/health",
+                    "path": [
+                        "api",
+                        "health"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5001"
+                }
+            }
+        },
+        {
+            "name": "Auth - Login ADMIN (auto-save token)",
+            "request": {
+                "method": "POST",
+                "url": {
+                    "raw": "http://127.0.0.1:5001/api/auth/login",
+                    "path": [
+                        "api",
+                        "auth",
+                        "login"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "127",
+                        "0",
+                        "0",
+                        "1"
+                    ],
+                    "port": "5001"
+                },
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    },
+                    "raw": "{\n  \"email\": \"admin@teamA.local\",\n  \"password\": \"Admin1234!\"\n}"
+                }
+            }
+        },
+        {
+            "name": "Auth - Me (Profil connecté)",
+            "request": {
+                "method": "POST",
+                "url": {
+                    "raw": "http://localhost:5001/api/auth/login",
+                    "path": [
+                        "api",
+                        "auth",
+                        "login"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5001"
+                },
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    },
+                    "raw": "{\n  \"email\": \"admin@teamA.local\",\n  \"password\": \"Admin1234!\"\n}"
+                }
+            }
+        },
+        {
+            "name": "Streetlights - Lister tous",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:5001/api/streetlights",
+                    "path": [
+                        "api",
+                        "streetlights"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5001"
+                },
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMmFlNTg2MmUwYTY5YzM0MzAwMTc4ZCIsImVtYWlsIjoiYWRtaW5AdGVhbWEubG9jYWwiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc5OTM5MTEsImV4cCI6MTc5ODA4MDMxMX0.tpAxVMQi_2n3vP4vDUzf9LJ6GHfalsRTxosqzNvebvc",
+                            "type": "string"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Streetlights - Créer un lampadaire (ADMIN)",
+            "request": {
+                "method": "POST",
+                "url": {
+                    "raw": "http://localhost:5001/api/streetlights",
+                    "path": [
+                        "api",
+                        "streetlights"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5001"
+                },
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    },
+                    "raw": "{\n  \"deviceId\": \"esp32-street-02\",\n  \"name\": \"Lampadaire Zone B\",\n  \"zone\": \"Zone B\",\n  \"threshold\": 50\n}"
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMmFlNTg2MmUwYTY5YzM0MzAwMTc4ZCIsImVtYWlsIjoiYWRtaW5AdGVhbWEubG9jYWwiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc5OTM5MTEsImV4cCI6MTc5ODA4MDMxMX0.tpAxVMQi_2n3vP4vDUzf9LJ6GHfalsRTxosqzNvebvc",
+                            "type": "string"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Streetlights - Modifier seuil / mode (ADMIN)",
+            "request": {
+                "method": "PUT",
+                "url": {
+                    "raw": "http://localhost:5001/api/streetlights/esp32-street-02",
+                    "path": [
+                        "api",
+                        "streetlights",
+                        "esp32-street-02"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5001"
+                },
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    },
+                    "raw": "{\n  \"threshold\": 45,\n  \"mode\": \"auto\"\n}"
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMmFlNTg2MmUwYTY5YzM0MzAwMTc4ZCIsImVtYWlsIjoiYWRtaW5AdGVhbWEubG9jYWwiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc5OTM5MTEsImV4cCI6MTc5ODA4MDMxMX0.tpAxVMQi_2n3vP4vDUzf9LJ6GHfalsRTxosqzNvebvc",
+                            "type": "string"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Streetlights - Supprimer un lampadaire (ADMIN)",
+            "request": {
+                "method": "DELETE",
+                "url": {
+                    "raw": "http://localhost:5001/api/streetlights/esp32-street-02",
+                    "path": [
+                        "api",
+                        "streetlights",
+                        "esp32-street-02"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5001"
+                },
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMmFlNTg2MmUwYTY5YzM0MzAwMTc4ZCIsImVtYWlsIjoiYWRtaW5AdGVhbWEubG9jYWwiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc5OTM5MTEsImV4cCI6MTc5ODA4MDMxMX0.tpAxVMQi_2n3vP4vDUzf9LJ6GHfalsRTxosqzNvebvc",
+                            "type": "string"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Streetlights - Historique télémétrie",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:5001/api/streetlights/esp32-street-01/telemetry",
+                    "path": [
+                        "api",
+                        "streetlights",
+                        "esp32-street-01",
+                        "telemetry"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5001"
+                },
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMmFlNTg2MmUwYTY5YzM0MzAwMTc4ZCIsImVtYWlsIjoiYWRtaW5AdGVhbWEubG9jYWwiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc5OTM5MTEsImV4cCI6MTc5ODA4MDMxMX0.tpAxVMQi_2n3vP4vDUzf9LJ6GHfalsRTxosqzNvebvc",
+                            "type": "string"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Streetlights - Envoyer commande MQTT (ADMIN)",
+            "request": {
+                "method": "POST",
+                "url": {
+                    "raw": "http://localhost:5001/api/streetlights/esp32-street-01/command",
+                    "path": [
+                        "api",
+                        "streetlights",
+                        "esp32-street-01",
+                        "command"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5001"
+                },
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    },
+                    "raw": "{\n  \"mode\": \"auto\"\n}"
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMmFlNTg2MmUwYTY5YzM0MzAwMTc4ZCIsImVtYWlsIjoiYWRtaW5AdGVhbWEubG9jYWwiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc5OTM5MTEsImV4cCI6MTc5ODA4MDMxMX0.tpAxVMQi_2n3vP4vDUzf9LJ6GHfalsRTxosqzNvebvc",
+                            "type": "string"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Audit - Consulter le journal (ADMIN)",
+            "request": {
+                "method": "GET",
+                "url": {
+                    "raw": "http://localhost:5001/api/audit",
+                    "path": [
+                        "api",
+                        "audit"
+                    ],
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5001"
+                },
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMmFlNTg2MmUwYTY5YzM0MzAwMTc4ZCIsImVtYWlsIjoiYWRtaW5AdGVhbWEubG9jYWwiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3OTc5OTM5MTEsImV4cCI6MTc5ODA4MDMxMX0.tpAxVMQi_2n3vP4vDUzf9LJ6GHfalsRTxosqzNvebvc",
+                            "type": "string"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
