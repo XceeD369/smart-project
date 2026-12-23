@@ -10,7 +10,7 @@ Mini-projet IoT avec ESP32, MQTT, Node.js/Express, React et MongoDB.
 | Nom complet              | Email institutionnel             | Compte GitHub  |
 | ------------------------ | -------------------------------- | -------------- |
 | El Morabet Mohamed Amine | elmorabet.mohamedamine1@uae.ac.ma              | @XceeD369      |
-| Eddoubi Fatima Ezzahrae  | fatimaezzahrae.eddoubi@uae.ac.ma | @pseudo-binome |
+| Eddoubi Fatima Ezzahrae  | fatimaezzahrae.eddoubi@uae.ac.ma | @Fatimaeddoubi |
 
 ## Prefixe MQTT
 
