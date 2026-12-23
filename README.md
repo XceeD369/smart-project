@@ -9,8 +9,8 @@ Mini-projet IoT avec ESP32, MQTT (HiveMQ Cloud TLS), Node.js/Express, React et M
 
 | Nom complet              | Email institutionnel              | Compte GitHub  |
 | :----------------------- | :-------------------------------- | :------------- |
-| El Morabet Mohamed Amine | elmorabet.mohamedamine1@uae.ac.ma | @XceeD369      |
-| Eddoubi Fatima Ezzahra   | fatimaezzahrae.eddoubi@uae.ac.ma  | @Fatimaeddoubi |
+| El Morabet Mohamed Amine | elmorabet.mohamedamine1@etu.uae.ac.ma | @XceeD369      |
+| Eddoubi Fatima Ezzahra   | fatimaezzahrae.eddoubi@etu.uae.ac.ma  | @Fatimaeddoubi |
 
 ## Préfixe MQTT
 
