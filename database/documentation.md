@@ -1,83 +1,128 @@
-# Analyse de la persistance MongoDB (Sujet 15)
+# Documentation de la Base de Données — MongoDB Atlas
 
-## 1. Imbrication ou référence
+- **Projet :** Smart Street Lighting System (Sujet 15 — Équipe A)
+- **Établissement :** FST Tanger — Université Abdelmalek Essaâdi (LST-IDAI, 2026–2027)
+- **Binôme :** El Morabet Mohamed Amine & Eddoubi Fatima Ezzahra
+- **Encadrant :** Pr. Mohamed BEN AHMED
+- **SGBD :** MongoDB 8.0.40 (Atlas `Cluster0`, M0 Free Tier — 512 MB)
+- **Base de données :** `smart_street_lighting`
 
-| Collection | Contenu | Liaison |
-|---|---|---|
-| `users` | email, mot de passe haché, rôle | `devices[]` contient des `deviceId` |
-| `zones` | nom de la zone | référencée par son nom |
-| `devices` | équipement, seuils, horaires, état en ligne | `zone` |
-| `telemetries` | mesures horodatées | `deviceId` |
-| `alerts` | hors ligne, panne | `deviceId` |
-| `auditlogs` | actions sensibles | `user` (email), `deviceId` |
+---
 
-**Référence.** Les mesures et le journal d’audit croissent sans limite. Les imbriquer dans `devices` ou `users` ferait dépasser la limite de 16 Mo par document. Avec une mesure toutes les 5 s, soit 17 280 par jour et environ 250 octets chacune (estimation), un seul équipement produirait environ 4 Mo par jour : la limite serait atteinte en quelques jours.
+## 1. Architecture logique et relations
 
-**Imbrication.** L’état des lampes (`lamps[]`) est imbriqué dans chaque mesure : il est petit, de taille bornée (3 lampes) et toujours lu avec la mesure.
+La base `smart_street_lighting` est organisée autour de **4 collections** complémentaires :
 
-Ce sont des références logiques : MongoDB n’impose pas de clés étrangères. Le backend vérifie que le `deviceId` existe avant d’enregistrer une mesure. La suppression d’un équipement ne supprime pas automatiquement ses données liées.
+- **`users`** : comptes utilisateurs (`ADMIN` / `USER`), mots de passe hachés avec `bcrypt`.
+- **`streetlights`** : état courant, zone, mode (`auto` / `manual`), seuil (`threshold`) et statut (`online` / `offline`) de chaque lampadaire.
+- **`telemetries`** : historique horodaté des trames MQTT publiées par l'ESP32 toutes les 5 secondes.
+- **`auditlogs`** : journal d'audit des actions sensibles (`LOGIN`, `SEND_COMMAND`, opérations CRUD).
 
-## 2. Collection Time Series
+### Schéma relationnel simplifié
 
-`telemetries` est une collection Time Series (`timeField: ts`, `metaField: deviceId`, `granularity: seconds`).
+- `users (1) ──── (N) auditlogs` via `auditlogs.userId`
+- `streetlights (1) ──── (N) telemetries` via `telemetries.deviceId`
 
-- MongoDB regroupe les mesures d’un même équipement en « buckets » et les compresse en colonnes, ce qui réduit l’espace disque.
-- Les requêtes par fenêtre de temps lisent moins de blocs.
-- Par rapport à une collection standard, les mises à jour et suppressions individuelles sont plus limitées, ce qui convient à des mesures qu’on ne modifie pas.
+_(Le détail complet des schémas JSON et des index se trouve dans [`collections-et-index.md`](./collections-et-index.md).)_
 
-## 3. Index et TTL
+---
 
-Les index uniques `users.email`, `zones.name` et `devices.deviceId` sont définis par le schéma.
+## 2. Analyse des choix de persistance
 
-Pour les graphiques et les listes, créer les index composés suivants dans `mongosh` :
+### 2.1 Référencement vs Imbrication
 
-```js
-use streetlight
-db.telemetries.createIndex({ deviceId: 1, ts: -1 })
-db.alerts.createIndex({ deviceId: 1, createdAt: -1 })
-db.auditlogs.createIndex({ deviceId: 1, action: 1, createdAt: -1 })
+- **Référencement** pour `telemetries` et `auditlogs` : ces collections augmentent en continu. Stocker les mesures dans le document `streetlights` finirait par dépasser la limite de **16 Mo par document** imposée par MongoDB.
+- **Imbrication** uniquement pour les sous-objets bornés et toujours lus avec leur parent (ex. le champ `details` dans `auditlogs` ou le tableau fixe `virtualLamps` dans `telemetries`).
+
+### 2.2 Collection standard vs Time Series
+
+- Une **collection standard** (`telemetries`) a été choisie plutôt qu'une collection Time Series pour simplifier l'intégration avec **Mongoose**, la gestion directe de l'index composé et la configuration de l'index **TTL**, tout en offrant de très bonnes performances sur le volume d'un mini-projet IoT.
+
+---
+
+## 3. Initialisation de la base (`seed.js`)
+
+Le script `database/seed.js` initialise les comptes de démonstration locaux et le premier lampadaire sans dupliquer les données existantes :
+
+```bash
+node database/seed.js
 ```
 
-Le champ d’égalité (`deviceId`) est placé avant le champ de tri (`ts`). On peut vérifier l’utilisation des index avec `.explain("executionStats")`.
+**Comptes de démonstration locaux créés :**
 
-**TTL.** `expireAfterSeconds: 7776000` (90 jours) supprime automatiquement les anciennes mesures. La suppression se fait par bucket et en tâche de fond : elle n’est donc pas instantanée. Le journal d’audit est conservé sans expiration.
+- `ADMIN` : `admin@teama.local` (gestion complète, commandes MQTT, CRUD, audit)
+- `USER` : `user@teama.local` (consultation en lecture seule)
 
-## 4. Pipelines d’agrégation
+> **Sécurité :** l'URI de connexion MongoDB Atlas (`MONGODB_URI`) est stockée exclusivement dans `backend/.env` (exclu du dépôt Git via `.gitignore`).
 
-### Luminosité moyenne et temps d’allumage par heure et par lampe
+---
 
-```js
-db.telemetries.aggregate([
-  { $match: { deviceId: "esp32-01",
-              ts: { $gte: new Date(Date.now() - 24*3600*1000) } } },
-  { $unwind: "$lamps" },
-  { $group: {
-      _id: { lampe: "$lamps.id",
-             heure: { $dateTrunc: { date: "$ts", unit: "hour",
-                                    timezone: "Africa/Casablanca" } } },
+## 4. Stratégie de rétention et performance
+
+| Mécanisme | Configuration | Objectif |
+| :--- | :--- | :--- |
+| **Index composé** | `deviceId_1_recordedAt_-1` | Accélérer les courbes d'historique filtrées par période (`3 287` utilisations mesurées lors des tests). |
+| **Index TTL** | `recordedAt_1_1` (`expireAfterSeconds: 2592000`) | Purger automatiquement les mesures de plus de **30 jours** afin d'éviter la saturation du cluster gratuit (`512 MB`). |
+
+---
+
+## 5. Pipelines d'agrégation
+
+### 5.1 Statistiques globales par lampadaire (`$match` + `$group`)
+
+Déjà validé sur MongoDB Atlas :
+
+```javascript
+[
+  { $match: { deviceId: "esp32-street-01" } },
+  {
+    $group: {
+      _id: "$deviceId",
+      totalMesures: { $sum: 1 },
       luminositeMoyenne: { $avg: "$luminosity" },
-      echantillonsAllumes: { $sum: { $cond: ["$lamps.on", 1, 0] } } } },
-  { $addFields: { minutesAllumees:
-      { $divide: [ { $multiply: ["$echantillonsAllumes", 5] }, 60 ] } } },
-  { $sort: { "_id.heure": 1, "_id.lampe": 1 } }
-])
+      mesuresLedAllumee: {
+        $sum: { $cond: [{ $eq: ["$ledState", true] }, 1, 0] }
+      }
+    }
+  }
+]
 ```
 
-Pour un résultat par jour, remplacer `unit: "hour"` par `unit: "day"`. La durée suppose une mesure toutes les 5 s ; les périodes hors ligne ne sont pas comptées, et les messages supplémentaires envoyés après une commande introduisent une petite surestimation.
+**Résultat mesuré :** `1 694` mesures, luminosité moyenne `48,54 %`, `556` mesures avec LED allumée.
 
-### Répartition de la luminosité avec `$bucket`
+### 5.2 Répartition des niveaux de luminosité (`$match` + `$bucket`)
 
-```js
-db.telemetries.aggregate([
-  { $match: { deviceId: "esp32-01" } },
-  { $bucket: { groupBy: "$luminosity",
-               boundaries: [0, 30, 46, 101],
-               output: { mesures: { $sum: 1 } } } }
-])
+Exemple de pipeline permettant de segmenter la luminosité ambiante en tranches :
+
+```javascript
+[
+  { $match: { deviceId: "esp32-street-01" } },
+  {
+    $bucket: {
+      groupBy: "$luminosity",
+      boundaries: [0, 20, 40, 60, 80, 101],
+      default: "Autre",
+      output: {
+        count: { $sum: 1 },
+        ledOnCount: {
+          $sum: { $cond: [{ $eq: ["$ledState", true] }, 1, 0] }
+        }
+      }
+    }
+  }
+]
 ```
 
-Les trois classes correspondent à : sous le seuil d’allumage (0–29), zone d’hystérésis (30–45) et au-dessus du seuil d’extinction (46–100).
+---
 
-### Énergie économisée (utilisée par l’application)
+## 6. Sauvegarde et maintenance
 
-Le service `energy.js` applique `$match → $unwind → $match (sans panne) → $group`, puis calcule : puissance (W) × durée observée éteinte (h) / 1000.
+- **Export / Sauvegarde logique** :
+  ```bash
+  mongodump --uri="<MONGODB_URI>" --out=./backup_smart_street_lighting
+  ```
+- **Restauration** :
+  ```bash
+  mongorestore --uri="<MONGODB_URI>" ./backup_smart_street_lighting
+  ```
+- **Supervision** : vérifier régulièrement la taille du cluster dans MongoDB Atlas (*Project Overview → Data size*) et le bon fonctionnement de la purge TTL sur `telemetries`.
